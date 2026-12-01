@@ -1,0 +1,16 @@
+name: Build backend image and push it backend ecr Repo
+
+on:
+  workflow_dispatch:
+      inputs:
+        environment:
+          required: true
+          default: 'dev'
+          type: string
+        service:
+          required: true
+          type: string
+# Required when using OIDC (role-to-assume) with AWS
+permissions:
+  id-token: write
+  contents: read
