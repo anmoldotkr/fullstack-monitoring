@@ -47,7 +47,7 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: ./nginx
           file: ./nginx/Dockerfile
           push: true
           provenance: false
