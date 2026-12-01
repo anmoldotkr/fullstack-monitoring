@@ -47,4 +47,4 @@ jobs:
           file: ./frontend/docker/Dockerfile
           push: true
           tags: |
-            ${{ steps.login-ecr.outputs.registry }}/${{ inputs.environment }}-${{ inputs.service }}:${{ github.sha }}
+            ${{ steps.login-ecr.outputs.registry }}/${{ inputs.environment }}-${{ inputs.service }}-ecr:${{ github.sha }}
