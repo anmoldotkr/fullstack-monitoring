@@ -19,7 +19,7 @@ permissions:
   contents: read
 
 jobs:
-  build-frontend:
+  build-nginx:
     runs-on: ubuntu-24.04
 
     steps:
@@ -47,8 +47,8 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v7
         with:
-          context: ./frontend
-          file: ./frontend/docker/Dockerfile
+          context: .
+          file: ./nginx/Dockerfile
           push: true
           provenance: false
           tags: |
