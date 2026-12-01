@@ -50,5 +50,6 @@ jobs:
           context: ./frontend
           file: ./frontend/docker/Dockerfile
           push: true
+          provenance: false
           tags: |
             ${{ steps.login-ecr.outputs.registry }}/${{ inputs.environment }}-${{ inputs.service }}-ecr:${{ env.SHORT_SHA }}
