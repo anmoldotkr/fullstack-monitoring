@@ -1,0 +1,62 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: S3 Bucket
+Parameters:
+  environment:
+    Type: String
+    AllowedValues:
+      - dev
+      - training
+  service:
+    Type: String
+  enableLifecycleRule:
+    Type: String
+    AllowedValues:
+      - "true"
+      - "false"
+  expirationInDays:
+    Type: Number
+
+Conditions:
+  ApplyLifecycleRule: !Equals [!Ref enableLifecycleRule, "true"]
+Resources:
+  S3Bucket:
+    Type: 'AWS::S3::Bucket'
+    Properties:
+      PublicAccessBlockConfiguration:
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+        IgnorePublicAcls: true
+        BlockPublicAcls: true
+      BucketName: !Sub '${environment}-${service}'
+      AccessControl: Private
+      WebsiteConfiguration:
+        IndexDocument: index.html
+        ErrorDocument: error.html
+      LifecycleConfiguration:
+        Fn::If:
+          - ApplyLifecycleRule
+          - Rules:
+              - Id: !Sub "${environment}-${service}-expire-rule"
+                Status: Enabled
+                ExpirationInDays: !Ref expirationInDays
+          - !Ref "AWS::NoValue"
+
+  S3BucketPolicy:
+    Type: 'AWS::S3::BucketPolicy'
+    Properties:
+      Bucket: !Ref S3Bucket
+      PolicyDocument:
+        Version: 2012-10-17
+        Statement:
+          - Sid: PolicyForPrivateContent
+            Effect: Allow
+            Principal: '*'
+            Action: 's3:*'
+            Resource: !Sub 'arn:aws:s3:::${S3Bucket}/*'
+
+Outputs:
+  S3Bucket:
+    Description: S3 Bucket
+    Value: !Ref S3Bucket
+    Export: 
+      Name: !Sub "${environment}-${service}"

@@ -1,0 +1,53 @@
+name: Create S3 Bucket
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        required: true
+        type: string
+      service:
+        required: true
+        type: string
+      enableLifecycleRule:
+        required: true
+        type: string
+      expirationInDays:
+        required: true
+        type: string
+# Requried when using OIDC (role-to-assume) with AWS
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  create-S3-bucket:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: checkout-code
+        uses: actions/checkout@v4
+      
+      - name: configure aws 
+        uses: aws-actions/configure-aws-credentials@v6.3.0
+        with:
+          aws-region: ${{ vars.REGION }}
+          audience: ${{ secrets.AUDIENCE }}
+          role-to-assume: ${{ secrets.ASSUMEROLE }}
+      
+      - name: Deploy CLoudformation template
+        env:
+          ENVIRONMENT: ${{ inputs.environment }}
+          SERVICE: ${{ inputs.service }}
+          INSTANCE_TYPE: ${{ inputs.instanceType }}
+          enableLifecycle: ${{ inputs.enableLifecycleRule }}
+          expiration: ${{ input.expiration }}
+        run: |
+          aws cloudformation deploy \
+            --template-file ./aws/iac/S3/s3.yaml \
+            --stack-name "$ENVIRONMENT-$SERVICE" \
+            --parameter-overrides \
+                environment="$ENVIRONMENT" \
+                service="$SERVICE" \
+                enableLifecycleRule=$enableLifecycleRule \
+                expirationInDays=$expiration \
+            --capabilities CAPABILITY_NAMED_IAM
