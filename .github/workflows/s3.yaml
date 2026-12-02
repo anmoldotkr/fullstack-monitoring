@@ -14,7 +14,7 @@ on:
         type: string
       expirationInDays:
         required: true
-        type: string
+        type: number
 # Requried when using OIDC (role-to-assume) with AWS
 permissions:
   id-token: write
