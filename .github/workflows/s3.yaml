@@ -48,6 +48,6 @@ jobs:
             --parameter-overrides \
                 environment="$ENVIRONMENT" \
                 service="$SERVICE" \
-                enableLifecycleRule=$enableLifecycleRule \
+                enableLifecycleRule=$enableLifecycle \
                 expirationInDays=$expiration \
             --capabilities CAPABILITY_NAMED_IAM
