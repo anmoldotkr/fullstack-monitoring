@@ -40,7 +40,7 @@ jobs:
           SERVICE: ${{ inputs.service }}
           INSTANCE_TYPE: ${{ inputs.instanceType }}
           enableLifecycle: ${{ inputs.enableLifecycleRule }}
-          expiration: ${{ inputs.expiration }}
+          expiration: ${{ inputs.expirationInDays }}
         run: |
           aws cloudformation deploy \
             --template-file ./aws/iac/S3/s3.yaml \
