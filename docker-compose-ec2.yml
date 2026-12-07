@@ -1,0 +1,14 @@
+services:
+  nginx:
+    image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/${environment}-${service}-ecr:${IMAGE_TAG}
+    container_name: ${environment}-${service}-container
+    restart: always
+    ports:
+      - "81:80"
+
+  frontend:
+    image: ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/${environment}-${service}-ecr:${IMAGE_TAG}
+    container_name: ${environment}-${service}-container
+    restart: always
+    env_file:
+      - ./frontend/.env

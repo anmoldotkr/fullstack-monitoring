@@ -1,0 +1,65 @@
+
+schemaVersion: '2.2'
+description: Deploy selected Taskflow services
+
+parameters:
+  Service:
+    type: String
+    description: Service to deploy
+    allowedValues:
+      - frontend
+      - backend
+      - db
+      - monitoring
+
+  ImageTag:
+    type: String
+    description: Docker image tag
+
+mainSteps:
+  - action: aws:runShellScript
+    name: DeploySelectedService
+    inputs:
+      runCommand:
+        - |
+          set -e
+          set +x
+
+          cd /opt/taskflow
+
+          SERVICE="{{ Service }}"
+          export IMAGE_TAG="{{ ImageTag }}"
+
+          case "$SERVICE" in
+
+            frontend)
+              SERVICES="frontend"
+              ;;
+
+            backend)
+              SERVICES="backend"
+              ;;
+
+            db)
+              SERVICES="db"
+              ;;
+
+            monitoring)
+              SERVICES="grafana loki prometheus alloy"
+              ;;
+
+            *)
+              echo "Invalid service"
+              exit 1
+              ;;
+          esac
+
+          aws ecr get-login-password \
+            --region ap-south-1 |
+            docker login \
+            --username AWS \
+            --password-stdin ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com
+
+          docker compose -f docker-compose.ec2.yml pull $SERVICES
+          docker compose -f docker-compose.ec2.yml up -d --no-deps $SERVICES
+          docker compose -f docker-compose.ec2.yml ps
