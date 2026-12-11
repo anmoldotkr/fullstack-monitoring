@@ -1,24 +1,24 @@
-
 schemaVersion: '2.2'
 description: Deploy selected Taskflow services
 
 parameters:
-  Service:
+  service:
     type: String
-    description: Service to deploy
+    description: service to deploy
     allowedValues:
       - frontend
       - backend
       - db
-      - monitoring
-
+      - grafana
+      - loki
+      - prometheus
   ImageTag:
     type: String
     description: Docker image tag
 
 mainSteps:
   - action: aws:runShellScript
-    name: DeploySelectedService
+    name: DeploySelectedservice
     inputs:
       runCommand:
         - |
@@ -27,39 +27,31 @@ mainSteps:
 
           cd /opt/taskflow
 
-          SERVICE="{{ Service }}"
+          service="{{ service }}"
           export IMAGE_TAG="{{ ImageTag }}"
 
-          case "$SERVICE" in
-
-            frontend)
-              SERVICES="frontend"
+          case "$service" in
+            frontend|backend|db|grafana|loki|prometheus)
+              TARGET_service="$service"
               ;;
-
-            backend)
-              SERVICES="backend"
-              ;;
-
-            db)
-              SERVICES="db"
-              ;;
-
-            monitoring)
-              SERVICES="grafana loki prometheus alloy"
-              ;;
-
             *)
-              echo "Invalid service"
+              echo "Invalid service: $service"
               exit 1
               ;;
           esac
 
+          echo "Logging in to Amazon ECR..."
           aws ecr get-login-password \
             --region ap-south-1 |
             docker login \
             --username AWS \
-            --password-stdin ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com
+            --password-stdin <YOUR_ACCOUNT_ID>.dkr.ecr.ap-south-1.amazonaws.com
 
-          docker compose -f docker-compose.ec2.yml pull $SERVICES
-          docker compose -f docker-compose.ec2.yml up -d --no-deps $SERVICES
+          echo "Pulling image for $TARGET_service with tag $IMAGE_TAG..."
+          docker compose -f docker-compose.ec2.yml pull "$TARGET_service"
+
+          echo "Starting $TARGET_service..."
+          docker compose -f docker-compose.ec2.yml up -d --no-deps "$TARGET_service"
+
+          echo "Current container status:"
           docker compose -f docker-compose.ec2.yml ps
