@@ -46,12 +46,13 @@ jobs:
                 instanceType="$INSTANCE_TYPE" \
             --capabilities CAPABILITY_NAMED_IAM
 
-          instance_id=$(aws cloudformation describe-stacks \
+          INSTANCE_ID=$(aws cloudformation describe-stacks \
             --region "$AWS_REGION" \
             --stack-name "$ENVIRONMENT-$SERVICE" \
-            --query "Stacks[0].Outputs[?OutputKey=='InstanceId'].OutputValue" \
+            --query "Stacks[0].Outputs[?OutputKey=='testEc2'].OutputValue" \
             --output text)
           
+          echo "Resolved EC2 Instance ID: $INSTANCE_ID"
           echo "instance_id=$INSTANCE_ID" >> "$GITHUB_OUTPUT"
 
       - name: Register EC2 instance with ALB target groups
