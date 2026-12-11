@@ -25,8 +25,8 @@ SERVICE_NAME="${3:?Usage: $0 <region> <env> <service> [instance-id]}"
 INSTANCE_ID="${4:-}"
 
 INSTANCE_EXPORT="${ENV_NAME}-${SERVICE_NAME}-instance-id"
-FRONTEND_EXPORT="${ENV_NAME}-${SERVICE_NAME}-frontend-tg"
-BACKEND_EXPORT="${ENV_NAME}-${SERVICE_NAME}-backend-tg"
+FRONTEND_EXPORT="${ENV_NAME}-ec2-frontend-tg"
+BACKEND_EXPORT="${ENV_NAME}-ec2-backend-tg"
 
 log_info "AWS Region         : ${REGION}"
 log_info "Environment        : ${ENV_NAME}"
