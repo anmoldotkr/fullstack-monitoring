@@ -40,7 +40,7 @@ get_export_value() {
   local export_name="$1"
   local value
 
-  log_info "Querying CloudFormation export: ${export_name}"
+  echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [INFO] Querying CloudFormation export: ${export_name}" >&2
   value=$(aws cloudformation list-exports \
     --region "$REGION" \
     --query "Exports[?Name=='${export_name}'].Value" \
@@ -51,8 +51,8 @@ get_export_value() {
     exit 1
   fi
 
-  log_info "Resolved ${export_name} -> ${value}"
-  echo "$value"
+  echo "[$(date -u '+%Y-%m-%d %H:%M:%S UTC')] [INFO] Resolved ${export_name} -> ${value}" >&2
+  printf '%s\n' "$value"
 }
 
 log_group_start "2. Resolve EC2 Instance ID and Target Group ARNs from Exports"
