@@ -1,4 +1,4 @@
-name: Deploy EC2
+name: Provision EC2 and Register ALB Targets
 
 on:
   workflow_dispatch:
@@ -45,3 +45,20 @@ jobs:
                 service="$SERVICE" \
                 instanceType="$INSTANCE_TYPE" \
             --capabilities CAPABILITY_NAMED_IAM
+
+          instance_id=$(aws cloudformation describe-stacks \
+            --region "$AWS_REGION" \
+            --stack-name "$ENVIRONMENT-$SERVICE" \
+            --query "Stacks[0].Outputs[?OutputKey=='InstanceId'].OutputValue" \
+            --output text)
+          
+          echo "instance_id=$INSTANCE_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Register EC2 instance with ALB target groups
+        run: |
+          chmod +x ./aws/scripts/register-ec2-targets.sh
+          ./aws/scripts/register-ec2-targets.sh \
+            "$AWS_REGION" \
+            "${{ inputs.environment }}" \
+            "${{ inputs.service }}" \
+            "${{ steps.ec2_stack.outputs.instance_id }}"
