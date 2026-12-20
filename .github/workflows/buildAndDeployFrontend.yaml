@@ -81,10 +81,12 @@ jobs:
           PARAMETERS=$(jq -n \
             --arg environment "$ENVIRONMENT" \
             --arg service "$SERVICE" \
+            --arg region "$REGION" \
             --arg tag "$IMAGE_TAG" \
             '{
               environment: [$environment],
               service: [$service],
+              region: [$region],
               ImageTag: [$tag]
             }')
 
