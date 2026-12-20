@@ -87,7 +87,7 @@ jobs:
               service: [$service],
               ImageTag: [$tag]
             }')
-            
+
           echo "Checking deployment configuration..."
 
           echo "Instance ID: $INSTANCE_ID"
@@ -101,11 +101,6 @@ jobs:
 
           if [ -z "$DOCUMENT_NAME" ]; then
             echo "ERROR: SSM_DOCUMENT_NAME is missing"
-            exit 1
-          fi
-
-          if [ -z "$REGION" ]; then
-            echo "ERROR: REGION is missing"
             exit 1
           fi
           COMMAND_ID=$(aws ssm send-command \
