@@ -38,7 +38,10 @@ mainSteps:
 
           cd /home/ubuntu
 
-          ACCOUNT_ID="YOUR_ACCOUNT_ID"
+          ACCOUNT_ID=$(aws sts get-caller-identity \
+            --query Account \
+            --output text)
+          
           AWS_REGION="{{ region }}"
 
           environment="{{ environment }}"
@@ -49,6 +52,8 @@ mainSteps:
           echo "environment: $environment"
           echo "Service: $SERVICE"
           echo "Image Tag: $IMAGE_TAG"
+          echo "AWS Account ID: $ACCOUNT_ID"
+          
 
           echo "Logging in to Amazon ECR..."
           aws ecr get-login-password \
