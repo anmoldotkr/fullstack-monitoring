@@ -32,7 +32,7 @@ mainSteps:
         - |
           set -e
 
-          cd /opt/taskflow
+          cd /home/ubuntu
 
           ACCOUNT_ID="YOUR_ACCOUNT_ID"
           AWS_REGION="ap-south-1"
