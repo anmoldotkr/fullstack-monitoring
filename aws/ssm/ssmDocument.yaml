@@ -37,6 +37,7 @@ mainSteps:
           set -e
 
           cd /home/ubuntu
+          ENV_FILE_PATH=/home/ubuntu/.env
 
           ACCOUNT_ID=$(aws sts get-caller-identity \
             --query Account \
@@ -47,12 +48,14 @@ mainSteps:
           environment="{{ environment }}"
           SERVICE="{{ service }}"
           IMAGE_TAG="{{ ImageTag }}"
+          SECRET_APP_VAR="{{ environment }}-secrets"
 
           echo "Starting deployment..."
           echo "environment: $environment"
           echo "Service: $SERVICE"
           echo "Image Tag: $IMAGE_TAG"
           echo "AWS Account ID: $ACCOUNT_ID"
+          echo "Secrets Name: $SECRET_APP_VAR"
           
 
           echo "Logging in to Amazon ECR..."
@@ -62,6 +65,33 @@ mainSteps:
             --username AWS \
             --password-stdin \
             "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
+
+          # Generate docker-compose.ec2.yml dynamically before running docker compose
+          cat <<'EOF' > /home/ubuntu/docker-compose.ec2.yml
+
+          # echo 'Fetching App Variables from Secrets Manager...'
+          aws secretsmanager get-secret-value --secret-id $SECRET_APP_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' >> $ENV_FILE_PATH
+
+          # echo 'Fetching DB Credentials from Secrets Manager...'
+          aws secretsmanager get-secret-value --secret-id $SECRET_DB_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' >> $ENV_FILE_PATH
+
+          chmod 600 $ENV_FILE_PATH
+
+          services:
+            nginx:
+              image: ${ACCOUNT_ID}.dkr.ecr.ap-south-1.amazonaws.com/${environment}-nginx-ecr:${IMAGE_TAG}
+              container_name: ${environment}-nginx-container
+              restart: always
+              ports:
+                - "81:80"
+
+            frontend:
+              image: ${ACCOUNT_ID}.dkr.ecr.ap-south-1.amazonaws.com/${environment}-frontend-ecr:${IMAGE_TAG}
+              container_name: ${environment}-frontend-container
+              restart: always
+              env_file:
+                - '$ENV_FILE_PATH'
+          EOF
 
           echo "Pulling image..."
           docker compose -f docker-compose.ec2.yml pull "$SERVICE"

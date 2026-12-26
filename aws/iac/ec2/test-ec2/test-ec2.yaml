@@ -35,6 +35,7 @@ Resources:
           - arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore
           - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryFullAccess
           - arn:aws:iam::aws:policy/AmazonS3FullAccess
+          - arn:aws:iam::aws:policy/AWSSecretsManagerClientReadOnlyAccess
         Tags:
           - Key: Name
             Value: !Sub "${environment}-${service}-role"
