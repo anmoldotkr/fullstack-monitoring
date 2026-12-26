@@ -45,8 +45,8 @@ mainSteps:
             --output text)
           
           # Export SSM parameters and runtime variables so child processes (like docker compose) inherit them
-          eport AWS_REGION="{{ region }}"
-          eport environment="{{ environment }}"
+          export AWS_REGION="{{ region }}"
+          export environment="{{ environment }}"
           export SERVICE="{{ service }}"
           export IMAGE_TAG="{{ ImageTag }}"
           export SECRET_APP_VAR="{{ environment }}-secrets"
