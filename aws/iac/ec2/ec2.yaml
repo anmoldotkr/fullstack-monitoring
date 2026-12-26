@@ -59,8 +59,8 @@ Resources:
         - IpProtocol: tcp
           FromPort: 80
           ToPort: 80
-          # SourceSecurityGroupId: !ImportValue
-          #   'Fn::Sub': "${environment}-alb-test-sg"
+          SourceSecurityGroupId: !ImportValue
+            'Fn::Sub': "${environment}-alb-test-sg"
       SecurityGroupEgress:
         - IpProtocol: -1
           CidrIp: 0.0.0.0/0
