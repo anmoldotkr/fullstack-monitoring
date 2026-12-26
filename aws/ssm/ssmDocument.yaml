@@ -38,6 +38,7 @@ mainSteps:
 
           cd /home/ubuntu
           ENV_FILE_PATH=/home/ubuntu/.env
+          COMPOSE_FILE_PATH=/home/ubuntu/docker-compose.ec2.yml
 
           ACCOUNT_ID=$(aws sts get-caller-identity \
             --query Account \
@@ -66,14 +67,13 @@ mainSteps:
             --password-stdin \
             "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 
-          # Generate docker-compose.ec2.yml dynamically before running docker compose
-          cat <<'EOF' > /home/ubuntu/docker-compose.ec2.yml
-
           # echo 'Fetching App Variables from Secrets Manager...'
           aws secretsmanager get-secret-value --secret-id $SECRET_APP_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' >> $ENV_FILE_PATH
 
           chmod 600 $ENV_FILE_PATH
 
+          # Generate docker-compose.ec2.yml dynamically before running docker compose
+          cat <<'EOF' > $COMPOSE_FILE_PATH
           services:
             nginx:
               image: ${ACCOUNT_ID}.dkr.ecr.ap-south-1.amazonaws.com/${environment}-nginx-ecr:${IMAGE_TAG}
