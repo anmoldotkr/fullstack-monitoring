@@ -44,12 +44,12 @@ mainSteps:
             --query Account \
             --output text)
           
-          AWS_REGION="{{ region }}"
-
-          environment="{{ environment }}"
-          SERVICE="{{ service }}"
-          IMAGE_TAG="{{ ImageTag }}"
-          SECRET_APP_VAR="{{ environment }}-secrets"
+          # Export SSM parameters and runtime variables so child processes (like docker compose) inherit them
+          eport AWS_REGION="{{ region }}"
+          eport environment="{{ environment }}"
+          export SERVICE="{{ service }}"
+          export IMAGE_TAG="{{ ImageTag }}"
+          export SECRET_APP_VAR="{{ environment }}-secrets"
 
           echo "Starting deployment..."
           echo "environment: $environment"
@@ -68,7 +68,7 @@ mainSteps:
             "$ACCOUNT_ID.dkr.ecr.$AWS_REGION.amazonaws.com"
 
           # echo 'Fetching App Variables from Secrets Manager...'
-          aws secretsmanager get-secret-value --secret-id $SECRET_APP_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' >> $ENV_FILE_PATH
+          aws secretsmanager get-secret-value --secret-id $SECRET_APP_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' > $ENV_FILE_PATH
 
           chmod 600 $ENV_FILE_PATH
 
