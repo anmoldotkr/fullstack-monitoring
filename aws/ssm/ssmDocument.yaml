@@ -72,9 +72,6 @@ mainSteps:
           # echo 'Fetching App Variables from Secrets Manager...'
           aws secretsmanager get-secret-value --secret-id $SECRET_APP_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' >> $ENV_FILE_PATH
 
-          # echo 'Fetching DB Credentials from Secrets Manager...'
-          aws secretsmanager get-secret-value --secret-id $SECRET_DB_VAR --region $AWS_REGION --query SecretString --output text | jq -r 'to_entries | .[] | .key + "=" + .value' >> $ENV_FILE_PATH
-
           chmod 600 $ENV_FILE_PATH
 
           services:
