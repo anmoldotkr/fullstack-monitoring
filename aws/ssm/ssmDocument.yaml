@@ -37,14 +37,14 @@ mainSteps:
           set -e
 
           cd /home/ubuntu
-          ENV_FILE_PATH=/home/ubuntu/.env
-          COMPOSE_FILE_PATH=/home/ubuntu/docker-compose.ec2.yml
 
           ACCOUNT_ID=$(aws sts get-caller-identity \
             --query Account \
             --output text)
           
           # Export SSM parameters and runtime variables so child processes (like docker compose) inherit them
+          export ENV_FILE_PATH=/home/ubuntu/.env
+          export COMPOSE_FILE_PATH=/home/ubuntu/docker-compose.ec2.yml
           export AWS_REGION="{{ region }}"
           export environment="{{ environment }}"
           export SERVICE="{{ service }}"
